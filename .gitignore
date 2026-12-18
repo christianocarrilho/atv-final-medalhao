@@ -1,0 +1,26 @@
+# Entrega acadêmica: incluir somente os arquivos revisados.
+# Ao criar um arquivo publicável, adicione uma exceção e confira git status.
+*
+!/.gitignore
+!/README.md
+!/compose.yaml
+
+!/dados/
+!/dados/processos.csv
+!/dados/eventos_auditoria.csv
+!/dados/resultados-esperados.md
+
+!/infra/
+!/infra/postgres/
+!/infra/postgres/init.sql
+!/infra/postgres/schema.sql
+
+!/pipeline/
+!/pipeline/carga.py
+!/pipeline/orquestracao.py
+!/pipeline/validacao.py
+!/pipeline/sql/
+!/pipeline/sql/gold.sql
+
+!/tests/
+!/tests/test_carga.py

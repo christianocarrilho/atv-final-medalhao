@@ -1,0 +1,65 @@
+name: produtividade-setorial
+
+services:
+  postgres:
+    image: postgres:17.7
+    environment:
+      POSTGRES_PASSWORD: admin_local
+    volumes:
+      - dados_postgres:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  prefect:
+    image: prefecthq/prefect:3.7.6-python3.12
+    command: prefect server start --host 0.0.0.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PREFECT_API_DATABASE_CONNECTION_URL: postgresql+asyncpg://prefect:prefect_local@postgres:5432/prefect
+      PREFECT_UI_API_URL: http://127.0.0.1:${PORTA_PREFECT:-4201}/api
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${PORTA_PREFECT:-4201}:4200"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4200/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+  carga: &carga
+    profiles: [manual]
+    image: prefecthq/prefect:3.7.6-python3.12
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: &ambiente
+      DATABASE_URL: postgresql://analitico:analitico_local@postgres:5432/analitico
+      PYTHONDONTWRITEBYTECODE: "1"
+    working_dir: /app
+    volumes:
+      - ./pipeline:/app/pipeline:ro
+      - ./infra/postgres/schema.sql:/app/infra/postgres/schema.sql:ro
+      - ./dados:/app/dados:ro
+      - ./tests:/app/tests:ro
+    command: python -m pipeline.carga
+
+  orquestrador:
+    <<: *carga
+    profiles: []
+    depends_on:
+      prefect:
+        condition: service_healthy
+    environment:
+      <<: *ambiente
+      PREFECT_API_URL: http://prefect:4200/api
+    command: python -m pipeline.orquestracao
+
+volumes:
+  dados_postgres:
