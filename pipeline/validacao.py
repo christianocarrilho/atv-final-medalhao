@@ -35,6 +35,10 @@ def validar(processos_csv, eventos_csv):
             raise ValueError(f"{local}: tema inválido")
         processos[codigo] = tema
 
+    return processos, *validar_auditoria(eventos_csv, processos, {"A", "B", "C"})
+
+
+def validar_auditoria(eventos_csv, processos, setores):
     vistos = {}
     eventos = []
     duplicados = ignorados = 0
@@ -57,7 +61,7 @@ def validar(processos_csv, eventos_csv):
             continue
         if processo not in processos:
             raise ValueError(f"{local}: processo inexistente")
-        if setor not in {"A", "B"}:
+        if setor not in setores:
             raise ValueError(f"{local}: setor desconhecido ou ausente")
         try:
             instante = datetime.fromisoformat(data)
@@ -66,4 +70,4 @@ def validar(processos_csv, eventos_csv):
         if instante.tzinfo is None:
             raise ValueError(f"{local}: data sem fuso horário")
         eventos.append((evento_id, processo, setor, instante, acao, resultado))
-    return processos, eventos, duplicados, ignorados
+    return eventos, duplicados, ignorados

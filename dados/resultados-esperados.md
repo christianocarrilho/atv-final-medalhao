@@ -1,4 +1,4 @@
-# Conferência dos indicadores setoriais
+# Conferência da amostra pequena de testes
 
 Referência calculada à mão para [processos.csv](processos.csv) e [eventos_auditoria.csv](eventos_auditoria.csv). Os dois arquivos formam uma única fotografia sintética de novembro e dezembro de 2026, com corte em 16/12 às 10h de Campo Grande. Dezembro é parcial.
 

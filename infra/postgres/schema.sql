@@ -1,18 +1,4 @@
-CREATE SCHEMA IF NOT EXISTS bronze;
 CREATE SCHEMA IF NOT EXISTS silver;
-
-CREATE TABLE IF NOT EXISTS bronze.arquivos (
-    sha256 text PRIMARY KEY,
-    conteudo bytea NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS bronze.fotografias (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    processos_sha256 text NOT NULL REFERENCES bronze.arquivos,
-    eventos_sha256 text NOT NULL REFERENCES bronze.arquivos,
-    recebida_em timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (processos_sha256, eventos_sha256)
-);
 
 CREATE TABLE IF NOT EXISTS silver.processos (
     id text PRIMARY KEY,
@@ -52,4 +38,19 @@ CREATE TABLE IF NOT EXISTS gold.concluidos_tema_mensal (
     tema text NOT NULL,
     concluidos bigint NOT NULL,
     PRIMARY KEY (mes, setor_id, tema)
+);
+
+-- Um processo por mês, do cadastro até o mês da conclusão inclusive.
+CREATE TABLE IF NOT EXISTS gold.acompanhamento_mensal (
+    corte date NOT NULL,
+    processo_id text NOT NULL,
+    origem text NOT NULL,
+    tema text NOT NULL,
+    cadastro date NOT NULL,
+    distribuicao date,
+    conclusao date,
+    PRIMARY KEY (corte, processo_id),
+    CHECK (cadastro <= corte AND distribuicao BETWEEN cadastro AND corte
+           AND conclusao BETWEEN cadastro AND corte),
+    CHECK (distribuicao <= conclusao)
 );

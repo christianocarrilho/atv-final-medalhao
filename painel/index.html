@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Consultivo · Acompanhamento setorial</title>
+    <link rel="stylesheet" href="/painel.css" />
+    <script defer src="/painel.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <strong><span class="marca">◫</span> Consultivo</strong
+        ><span>Simulação acadêmica · Dados sintéticos</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row topo">
+        <div>
+          <h1>Acompanhamento setorial</h1>
+          <p id="corte">Consultando a Gold…</p>
+        </div>
+        <label>Mês de referência<select id="mes" disabled></select></label>
+      </div>
+      <nav aria-label="Seções">
+        <button>Visão geral</button><button>Fluxo e gargalos</button><button>Prazos e urgências</button
+        ><button>Processos para acompanhamento</button>
+      </nav>
+      <div id="filtros" class="row"></div>
+      <div id="conteudo" aria-live="polite"></div>
+      <footer>
+        Horário de Campo Grande · Fonte: PostgreSQL / Gold
+      </footer>
+    </main>
+    <dialog id="detalhe">
+      <form method="dialog"><button>Fechar ×</button></form>
+      <div id="ficha"></div>
+    </dialog>
+  </body>
+</html>

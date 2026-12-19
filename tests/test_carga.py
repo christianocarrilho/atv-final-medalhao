@@ -33,7 +33,7 @@ class Validacao(unittest.TestCase):
     def test_eventos_invalidos(self):
         for antes, depois in [
             (b"setor_id", b"setor"), (b"101,", b"x,"), (b"101,", b"102,"),
-            (b"P01,A", b"P99,A"), (b"P01,A", b"P01,"), (b"P01,A", b"P01,C"),
+            (b"P01,A", b"P99,A"), (b"P01,A", b"P01,"), (b"P01,A", b"P01,X"),
             (b"2026-11", b"2026-13"), (b"-04:00", b""), (b"SUCESSO", b""),
         ]:
             with self.subTest(depois=depois), self.assertRaises(ValueError):
@@ -146,3 +146,36 @@ class Persistencia(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(asyncpg.CheckViolationError):
                 await carregar(self.db, raiz)
         self.assertEqual((await self.estado())[2:], antes[2:])
+
+    async def test_corte_preserva_origem_sem_antecipar_conclusao(self):
+        linhas = await self.db.fetch("""
+            SELECT corte, origem, conclusao IS NULL AS pendente
+            FROM gold.acompanhamento_mensal WHERE processo_id='P01' ORDER BY corte
+        """)
+        self.assertEqual([(str(r[0]), r[1], r[2]) for r in linhas], [
+            ("2026-11-30", "A", True), ("2026-12-16", "A", False)
+        ])
+
+    async def test_demo_temporal(self):
+        await carregar(self.db, DADOS / "demo")
+        linhas = await self.db.fetch("""
+            SELECT corte, origem, count(*) FILTER (WHERE conclusao IS NULL) AS pendentes,
+                   count(*) FILTER (WHERE conclusao IS NOT NULL) AS concluidos,
+                   count(*) FILTER (WHERE conclusao IS NULL AND corte-cadastro > 30
+                                    AND distribuicao IS NULL) AS revisar,
+                   count(*) FILTER (WHERE cadastro >= date_trunc('month', corte::timestamp)) AS novos
+            FROM gold.acompanhamento_mensal GROUP BY corte, origem ORDER BY corte, origem
+        """)
+        self.assertEqual(len(linhas), 36)
+        anterior = {}
+        for corte, origem, pendentes, concluidos, revisar, novos in linhas:
+            self.assertEqual(pendentes, anterior.get(origem, 0) + novos - concluidos)
+            anterior[origem] = pendentes
+        self.assertEqual([tuple(r[1:]) for r in linhas[-3:]], [
+            ("A", 56, 17, 16, 25), ("B", 18, 17, 0, 18), ("C", 15, 18, 0, 13)
+        ])
+        # D0561 só recebe distribuição em novembro.
+        self.assertTrue(await self.db.fetchval("""
+            SELECT distribuicao IS NULL FROM gold.acompanhamento_mensal
+            WHERE processo_id='D0561' AND corte='2026-10-31'
+        """))

@@ -42,10 +42,12 @@ services:
     environment: &ambiente
       DATABASE_URL: postgresql://analitico:analitico_local@postgres:5432/analitico
       PYTHONDONTWRITEBYTECODE: "1"
+      PASTA_DADOS: ${PASTA_DADOS:-dados/demo_v2}
+      CORTE_DADOS: "${CORTE_DADOS:-2026-12-21T12:00:00-04:00}"
     working_dir: /app
     volumes:
       - ./pipeline:/app/pipeline:ro
-      - ./infra/postgres/schema.sql:/app/infra/postgres/schema.sql:ro
+      - ./infra/postgres:/app/infra/postgres:ro
       - ./dados:/app/dados:ro
       - ./tests:/app/tests:ro
     command: python -m pipeline.carga
@@ -60,6 +62,19 @@ services:
       <<: *ambiente
       PREFECT_API_URL: http://prefect:4200/api
     command: python -m pipeline.orquestracao
+
+  painel:
+    image: prefecthq/prefect:3.7.6-python3.12
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: *ambiente
+    working_dir: /app
+    volumes:
+      - ./painel:/app/painel:ro
+    command: python -m uvicorn painel.app:app --host 0.0.0.0 --port 8080
+    ports:
+      - "127.0.0.1:${PORTA_PAINEL:-8501}:8080"
 
 volumes:
   dados_postgres:
