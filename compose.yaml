@@ -1,4 +1,4 @@
-name: produtividade-setorial
+name: tramitacao-prazos
 
 services:
   postgres:

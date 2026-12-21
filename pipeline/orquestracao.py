@@ -37,8 +37,8 @@ def resumo(fotografia, corte, totais):
           " | ".join(f"{nome}={valor}" for nome, valor in totais.items()))
 
 
-@flow(name="produtividade-setorial", log_prints=True, persist_result=False)
-async def produtividade_setorial():
+@flow(name="tramitacao-prazos", log_prints=True, persist_result=False)
+async def tramitacao_prazos():
     inicio = monotonic()
     try:
         corte = corte_configurado()
@@ -57,4 +57,4 @@ async def produtividade_setorial():
 
 
 if __name__ == "__main__":
-    produtividade_setorial.serve(name="indicadores-mensais", interval=60, limit=1)
+    tramitacao_prazos.serve(name="carga-agendada", interval=60, limit=1)

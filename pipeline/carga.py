@@ -71,7 +71,7 @@ def ler_arquivos(pasta):
 
 async def ingerir(db, arquivos, *, corte=None):
     # O bloqueio dura até o fechamento da conexão exclusiva desta execução.
-    if not await db.fetchval("SELECT pg_try_advisory_lock(hashtext('carga_setorial'))"):
+    if not await db.fetchval("SELECT pg_try_advisory_lock(hashtext('carga_tramitacao'))"):
         raise RuntimeError("Já existe uma carga em andamento")
     await db.execute(SCHEMA_SQL.with_name("bronze.sql").read_text(encoding="utf-8"))
     if corte is None:
