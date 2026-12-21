@@ -1,0 +1,6 @@
+# Mantém LF em qualquer sistema: scripts .sh e CSVs quebram com CRLF no Windows.
+* text=auto eol=lf
+*.pdf binary
+*.docx binary
+*.mp4 binary
+*.png binary

@@ -11,31 +11,33 @@ Pipeline de dados que acompanha consultas jurídicas da área consultiva da PGE/
 
 ## Executar do zero
 
-Pré-requisitos: Git e Docker com Compose v2 (com suporte a `--wait`). Não é preciso instalar Python, criar tabelas nem cadastrar o flow.
+Pré-requisitos: Git e Docker com Compose v2 (com suporte a `--wait`). Não é preciso instalar Python, criar tabelas nem cadastrar o flow. No Windows, use o Docker Desktop e rode os scripts no **Git Bash**.
 
 ```sh
 git clone https://github.com/christianocarrilho/atv-final-medalhao.git
 cd atv-final-medalhao
-docker compose up -d --wait
-docker compose ps
+bash scripts/subir.sh
 ```
 
 1. **Prefect:** abra <http://127.0.0.1:4201>. Em **Deployments**, localize `tramitacao-prazos / carga-agendada` (agendado a cada 60 s). Em **Runs**, aguarde a primeira execução chegar a **Completed**.
-2. **Logs:** `docker compose logs --tail 60 orquestrador` deve mostrar 655 processos, 1.883 atos, 5.621 movimentos e 4.351 posições mensais, com a mesma fotografia a cada execução.
+2. **Logs:** `bash scripts/logs.sh` deve mostrar 655 processos, 1.883 atos, 5.621 movimentos e 4.351 posições mensais, com a mesma fotografia a cada execução (a fotografia é o número que identifica o lote de entrada: os hashes dos três arquivos mais o corte; mesmos arquivos e mesmo corte geram sempre o mesmo número).
 3. **Painel:** abra <http://127.0.0.1:8501> e selecione dezembro de 2026. A Visão geral deve mostrar 27 pendências.
-4. **Encerrar:** `docker compose down`. O volume do PostgreSQL é preservado.
+4. **Encerrar:** `bash scripts/encerrar.sh`. O volume do PostgreSQL é preservado.
 
-Se uma porta estiver ocupada, crie um `.env` na raiz com `PORTA_PREFECT=14201` e/ou `PORTA_PAINEL=18501` e repita o `up`.
+Se uma porta estiver ocupada, crie um `.env` na raiz com `PORTA_PREFECT=14201` e/ou `PORTA_PAINEL=18501` e rode `bash scripts/subir.sh` de novo.
 
-## Testes
+## Scripts
 
-```sh
-docker compose stop orquestrador
-docker compose run --rm carga python -m unittest discover -s tests -v
-docker compose up -d orquestrador
-```
+| Script | O que faz |
+| --- | --- |
+| `scripts/subir.sh` | Sobe os serviços e mostra os endereços |
+| `scripts/logs.sh` | Resumo das últimas cargas (`-f` acompanha em tempo real) |
+| `scripts/encerrar.sh` | Para os serviços, preservando o banco |
+| `scripts/testes.sh` | Pausa o agendamento, roda os 37 testes e retoma |
+| `scripts/resiliencia.sh` | Ensaio do arquivo atrasado: falha, retry em 15 s e conclusão da mesma execução |
+| `scripts/conferir.sh` | Conferência independente da Gold, com os números esperados |
 
-São 37 testes. O ensaio de resiliência (arquivo atrasado com retry) e a conferência SQL independente estão descritos na seção 9 da [documentação](docs/documentacao.pdf).
+Os comandos `docker compose` equivalentes a cada script estão nas seções 8 e 9 da [documentação](docs/documentacao.pdf).
 
 ## Arquitetura em uma linha
 
