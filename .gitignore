@@ -58,3 +58,7 @@
 !/painel/painel.js
 !/painel/painel.css
 !/tests/test_orquestracao.py
+
+# Documentação acadêmica pública. Demais materiais de ensaio ficam locais.
+!/docs/
+!/docs/documentacao.pdf

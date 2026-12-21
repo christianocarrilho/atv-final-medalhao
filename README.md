@@ -1,8 +1,12 @@
 # Processos jurídicos · tramitação e prazos
 
-**Em qual etapa o prazo se esgotou?** Uma chefia que recebe apenas o total de atrasos pode concentrar esforços na revisão quando parte dos processos já chegou vencida. Este trabalho de Orquestração de Workflows combina cadastro, auditoria e histórico de estados para reconstruir a fila, localizar o vencimento e abrir os casos que explicam cada indicador.
+**Onde agir hoje para encaminhar o parecer no prazo?** Uma das atribuições da [PGE/MS](https://www.pge.ms.gov.br/a-procuradoria-geral/) é prestar consultoria jurídica ao Poder Executivo estadual. O projeto simula o acompanhamento de consultas jurídicas até o envio do parecer ao Gabinete e a conclusão administrativa. O envio encerra o prazo do setor.
+
+O cadastro informa o que chegou e o prazo, a auditoria identifica quem executou o ato e o histórico mostra por quais etapas o processo passou. O painel permite localizar pendências, acompanhar filas por unidade e identificar urgências que ainda podem ser atendidas.
 
 Os dados são **inteiramente sintéticos**. No cenário de 2026, 92 processos urgentes chegaram ao ato final setorial. Todos os 92 foram distribuídos em até 48 horas. Mesmo assim, 42 tiveram entrega tardia e, desses, 28 já chegaram vencidos à revisão. A demonstração permite conferir esses dois prazos nos mesmos processos.
+
+[Documentação em PDF](docs/documentacao.pdf) · Fontes, arquitetura, decisões técnicas, interpretação dos indicadores e execução do zero.
 
 **Pitch em vídeo** — Gravação e link de acesso pendentes.
 
@@ -29,11 +33,11 @@ Comece em dezembro, sem filtros. Os números clicáveis abrem os processos do re
 
 | Pergunta | Onde conferir e o que se observa | Decisão que os dados apoiam |
 | --- | --- | --- |
-| O saldo aumentou em todos os setores? | **Visão geral**. Havia 24 pendências. Entraram 39, foram concluídas 36 e não houve devolução. Das 27 restantes, A tem 12, B tem 10 e C tem 5. A variou +4, B ficou estável e C variou −1. | Começar por A e verificar a localização atual das demandas. Origem e responsável podem divergir. |
+| O saldo aumentou em todos os setores? | **Visão geral**. Havia 24 pendências. Entraram 39, foram concluídas 36 e não houve devolução. Das 27 restantes, o Setor Alfa tem 12 (+4), o Setor Beta tem 10 (estável) e o Setor Gama tem 5 (−1). | Começar pelo Setor Alfa e verificar a localização atual das demandas. Origem e responsável podem divergir. |
 | A maior fila também é a que mais cresce? | **Fluxo e gargalos**. Em elaboração setorial, 14 anteriores + 40 entradas − 40 saídas = 14. Na elaboração no Gabinete, 1 + 39 − 35 = 5. | Conferir a permanência dos cinco casos no Gabinete e acompanhar se o crescimento persiste. Uma fila grande, por si só, não demonstra lentidão. |
 | O cumprimento das 48 horas protege as urgências? | **Prazos e urgências → Urgente → Em que ponto investigar o atraso?** Na linha acumulada, 42 dos 92 atos finais avaliáveis atrasaram. Os 42 cumpriram as 48 horas. Desses, 28 chegaram vencidos à revisão e 14 venceram durante a revisão. | Verificar o saldo antes da submissão e a priorização dos urgentes durante a elaboração. O limite de distribuição pode superar toda a duração de uma urgência. |
 | Dois atrasos pedem a mesma intervenção? | Na linha mensal de urgentes, abra os **2 atrasados**. D0633 entrou na revisão dois minutos depois de vencer. D0632 entrou com 17 minutos disponíveis e saiu 12 minutos atrasado. Ambos estavam no Gabinete no corte. | Para D0633, reconstruir o tempo anterior à revisão. Para D0632, examinar a margem de envio e a espera por revisão. O local do vencimento não comprova culpa. |
-| O que merece atenção agora? | **Processos para acompanhamento**. Filtre Pendentes e Urgente. No corte, D0646 está em elaboração no setor B e tem 5h15 disponíveis. | Conferir a previsão de submissão com B antes do vencimento às 17h15. O exemplo é uma fotografia histórica, sem alertas em tempo real. |
+| O que merece atenção agora? | **Processos para acompanhamento**. Filtre Pendentes e Urgente. No corte, D0646 está em elaboração no Setor Beta e tem 5h15 disponíveis. | Conferir a previsão de submissão com o Setor Beta antes do vencimento às 17h15. O exemplo é uma fotografia histórica, sem alertas em tempo real. |
 
 No mês parcial, houve **35 atos finais pontuais em 39**. Foram 31 de 33 regulares e 4 de 6 urgentes. A diferença justifica investigar casos, mas seis urgências são uma base pequena para generalizar. Os 69 atos finais atrasados acumulados até o corte incluem meses anteriores. Nenhum processo tinha prazo setorial ativo vencido naquele instante.
 
@@ -59,7 +63,7 @@ Gold → FastAPI em modo de leitura → painel no navegador
 
 ## Dados e limites de interpretação
 
-O [gerador determinístico](dados/gerar_demo.py) produz [12 meses de dados](dados/demo_v2) com três setores de origem e uma unidade de finalização, G. Para reproduzir os CSVs, execute opcionalmente `python3 dados/gerar_demo.py` na raiz com Python 3.12, fora do período de leitura. A espera para distribuição regular aumenta em A, fica aproximadamente estável em B e diminui em C por construção. O exercício testa se o pipeline recupera essas diferenças. Não há dados de produtividade individual, complexidade, pessoal disponível ou qualidade dos pareceres.
+O [gerador determinístico](dados/gerar_demo.py) produz [12 meses de dados](dados/demo_v2) com os setores fictícios Alfa (A), Beta (B), Gama (C) e Gabinete (G). Os códigos dos CSVs permanecem nas tabelas. O painel apresenta os nomes. Para reproduzir os CSVs, execute opcionalmente `python3 dados/gerar_demo.py` na raiz com Python 3.12, fora do período de leitura. A espera para distribuição regular aumenta no Setor Alfa, fica aproximadamente estável no Setor Beta e diminui no Setor Gama por construção. O exercício testa se o pipeline recupera essas diferenças. Não há dados de produtividade individual, complexidade, pessoal disponível ou qualidade dos pareceres.
 
 | Fonte | Unidade e uso |
 | --- | --- |

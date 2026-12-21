@@ -21,7 +21,10 @@ const nomes = {
   LGPD: 'LGPD',
   PRAZO_NAO_SIMPLES: 'Prazo não simples',
   HORA_DESCONHECIDA: 'Hora desconhecida',
-  G: 'G · Gabinete',
+  A: 'Setor Alfa',
+  B: 'Setor Beta',
+  C: 'Setor Gama',
+  G: 'Gabinete',
   TRIAGEM: 'Triagem',
   DISTRIBUICAO_48H: 'Distribuição em 48h',
   ATO_FINAL: 'Ato final setorial',
@@ -175,7 +178,7 @@ function balanco(linhas) {
   const delta = soma(linhas, 'pendentes') - soma(linhas, 'saldo_anterior')
   const variacoes = linhas.map((r) => {
     const n = r.pendentes - r.saldo_anterior
-    return r.origem + ' (' + (n > 0 ? '+' : '') + n + ')'
+    return nome(r.origem) + ' (' + (n > 0 ? '+' : '') + n + ')'
   })
   const titulo =
     delta === 0 ? 'Saldo estável.' : 'Variação de ' + (delta > 0 ? '+' : '') + delta + ' no período.'
@@ -223,13 +226,13 @@ function geral() {
         tabela(
           ['Origem', 'Anterior', 'Cadastros', 'Conclusões', 'Devoluções', 'Saldo'],
           atual.map((r) => [
-            r.origem,
+            nome(r.origem),
             r.saldo_anterior,
             r.cadastros,
             r.conclusoes,
             r.devolucoes,
             numero(
-              'Origem ' + r.origem,
+              'Origem ' + nome(r.origem),
               pend.filter((p) => p.origem === r.origem),
             ),
           ]),
@@ -618,8 +621,8 @@ function processos() {
           )
           .map((p) => [
             abrir(p),
-            p.origem,
-            p.setor,
+            nome(p.origem),
+            nome(p.setor),
             nome(p.estado),
             nome(p.tema),
             situacao(p),
@@ -640,7 +643,7 @@ async function ficha(p) {
   const foto = d.meses.find((m) => m.mes === d.mes).fotografia_id
   const campos = [
     ['Tema', nome(p.tema)],
-    ['Origem → setor no corte', p.origem + ' → ' + p.setor],
+    ['Origem → setor no corte', nome(p.origem) + ' → ' + nome(p.setor)],
     ['Modalidade', nome(p.modalidade)],
     ['Recebimento', recebido(p)],
     ['Cadastro', data(p.cadastro_em)],
@@ -697,7 +700,7 @@ async function ficha(p) {
     el.innerHTML = rows.length
       ? tabela(
           ['Instante', 'Ato', 'Estado resultante', 'Setor'],
-          rows.map((r) => [data(r.instante), nome(r.ato), nome(r.estado_novo), r.setor_destino_id]),
+          rows.map((r) => [data(r.instante), nome(r.ato), nome(r.estado_novo), nome(r.setor_destino_id)]),
         )
       : 'A fotografia mudou. Recarregue o painel.'
   } catch {
