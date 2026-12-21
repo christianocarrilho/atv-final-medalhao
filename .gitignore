@@ -1,67 +1,31 @@
-# Entrega acadêmica: incluir somente os arquivos revisados.
-# Ao criar um arquivo publicável, adicione uma exceção e confira git status.
-*
-!/.gitignore
-!/README.md
-!/compose.yaml
+# Sistema, editores e ambiente Python
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
 
-!/dados/
-!/dados/processos.csv
-!/dados/eventos_auditoria.csv
-!/dados/resultados-esperados.md
+# Configuração local e credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
 
-!/infra/
-!/infra/postgres/
-!/infra/postgres/init.sql
-!/infra/postgres/schema.sql
-
-!/pipeline/
-!/pipeline/carga.py
-!/pipeline/orquestracao.py
-!/pipeline/validacao.py
-!/pipeline/sql/
-!/pipeline/sql/gold.sql
-
-!/tests/
-!/tests/test_carga.py
-
-!/dados/demo/
-!/dados/demo/processos.csv
-!/dados/demo/eventos_auditoria.csv
-!/dados/gerar_demo.py
-!/painel/
-!/painel/app.py
-!/painel/index.html
-
-!/dados/referencia/
-!/dados/referencia/contrato.md
-!/dados/referencia/transicoes.md
-!/dados/referencia/processos.csv
-!/dados/referencia/eventos_auditoria.csv
-!/dados/referencia/eventos_processo.csv
-!/dados/referencia/resultados-esperados.md
-
-!/dados/demo_v2/
-!/dados/demo_v2/processos.csv
-!/dados/demo_v2/eventos_auditoria.csv
-!/dados/demo_v2/eventos_processo.csv
-!/tests/test_bronze.py
-!/infra/postgres/bronze.sql
-!/pipeline/estados.py
-!/infra/postgres/silver.sql
-!/tests/test_estados.py
-!/infra/postgres/prazos.sql
-!/tests/test_prazos.py
-!/infra/postgres/gold_v2.sql
-!/pipeline/sql/gold_v2.sql
-!/tests/test_gold.py
-!/painel/painel.js
-!/painel/painel.css
-!/tests/test_orquestracao.py
-
-# Documentação acadêmica pública. Demais materiais de ensaio ficam locais.
-!/docs/
+# Planejamento, versões antigas e materiais de apresentação
+/PLANO_IMPLEMENTACAO.md
+/painel/legado.html
+/docs/*
 !/docs/documentacao.pdf
-!/docs/pitch/
-!/docs/pitch/video-final/
-!/docs/pitch/video-final/pitch.mp4
+*.aifc
+*.m4a
+*.mp4
+*.mov
+
+# Dados locais de ensaio
+/dados/teste_atraso*/
