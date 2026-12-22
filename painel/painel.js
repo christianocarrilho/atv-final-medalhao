@@ -773,4 +773,15 @@ document.onclick = (e) => {
   const b = e.target.closest('[data-acao]')
   if (b) acoes[b.dataset.acao]()
 }
+const cenas = document.querySelectorAll('#abertura [aria-controls]')
+for (const cena of cenas) {
+  cena.onclick = () => {
+    for (const item of cenas) {
+      item.setAttribute('aria-pressed', String(item === cena))
+      document.getElementById(item.getAttribute('aria-controls')).hidden = item !== cena
+    }
+  }
+}
+document.getElementById('entrar').onclick = () => document.body.classList.add('em-painel')
+document.getElementById('voltar').onclick = () => document.body.classList.remove('em-painel')
 carregar()

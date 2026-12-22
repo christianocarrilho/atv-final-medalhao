@@ -9,19 +9,26 @@ from fastapi.responses import FileResponse, JSONResponse
 app = FastAPI(docs_url=None, redoc_url=None)
 
 
+def pagina(nome):
+    return FileResponse(
+        Path(__file__).with_name(nome),
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
 @app.get("/")
 async def painel():
-    return FileResponse(Path(__file__).with_name("index.html"))
+    return pagina("index.html")
 
 
 @app.get("/painel.css")
 async def estilos():
-    return FileResponse(Path(__file__).with_name("painel.css"))
+    return pagina("painel.css")
 
 
 @app.get("/painel.js")
 async def script():
-    return FileResponse(Path(__file__).with_name("painel.js"))
+    return pagina("painel.js")
 
 
 @app.get("/indicadores")

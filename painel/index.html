@@ -4,14 +4,55 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Consultivo · Acompanhamento setorial</title>
-    <link rel="stylesheet" href="/painel.css" />
-    <script defer src="/painel.js"></script>
+    <link rel="stylesheet" href="/painel.css?v=4" />
+    <script defer src="/painel.js?v=4"></script>
   </head>
   <body>
+    <section id="abertura">
+      <div class="ap-cab">
+        <div><strong>Consultivo</strong> PGE/MS</div>
+        <span>Simulação acadêmica com dados sintéticos</span>
+      </div>
+      <div class="ap-cenas" aria-live="polite">
+        <div id="ap-problema">
+          <p class="ap-tema">Tramitação e prazos</p>
+          <h1>Onde está essa consulta agora?</h1>
+          <p class="ap-resumo">Cada setor organiza sua planilha de um jeito. Como saber em que etapa está a consulta, com qual equipe e quanto tempo ainda resta?</p>
+        </div>
+        <div id="ap-percurso" hidden>
+          <p class="ap-tema">Parecer sobre um edital de licitação</p>
+          <h1>O parecer já seguiu para o Gabinete?</h1>
+          <ol class="percurso" aria-label="Etapas da consulta">
+            <li>Recebimento</li><li>Triagem</li><li>Distribuição</li><li>Elaboração</li><li>Revisão</li><li>Ato final</li><li>Gabinete</li>
+          </ol>
+          <p class="ap-resumo">O prazo do setor termina no <strong>ato final</strong>, quando o parecer segue para o Gabinete. A consulta continua pendente até a conclusão administrativa.</p>
+        </div>
+        <div id="ap-dados" hidden>
+          <p class="ap-tema">655 processos simulados em 12 meses</p>
+          <h1>Como reconstruir o caminho de cada consulta?</h1>
+          <p class="ap-resumo">Três arquivos CSV registram a tramitação nos setores Alfa, Beta e Gama e no Gabinete.</p>
+          <dl class="ap-fontes">
+            <div><dt>Cadastro</dt><dd>Qual é o prazo da consulta?</dd></div>
+            <div><dt>Auditoria</dt><dd>Qual unidade praticou cada ato?</dd></div>
+            <div><dt>Movimentações</dt><dd>Por quais etapas ela passou?</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="ap-base">
+        <div role="group" aria-label="Apresentação do projeto">
+          <button aria-controls="ap-problema" aria-pressed="true">1. O problema</button>
+          <button aria-controls="ap-percurso" aria-pressed="false">2. O percurso</button>
+          <button aria-controls="ap-dados" aria-pressed="false">3. Os dados</button>
+        </div>
+        <button id="entrar" type="button">Acompanhamento setorial <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+    <div id="aplicacao">
     <header>
       <div class="wrap row">
-        <strong><span class="marca">◫</span> Consultivo</strong
-        ><span>Simulação acadêmica · Dados sintéticos</span>
+        <strong><span class="marca">◫</span> Consultivo</strong>
+        <span>Simulação acadêmica · Dados sintéticos</span>
+        <button id="voltar" type="button">⌂ Abertura</button>
       </div>
     </header>
     <main class="wrap">
@@ -36,5 +77,6 @@
       <form method="dialog"><button>Fechar ×</button></form>
       <div id="ficha"></div>
     </dialog>
+    </div>
   </body>
 </html>

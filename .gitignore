@@ -27,5 +27,12 @@ __pycache__/
 *.mp4
 *.mov
 
+# Publicar somente o vídeo final da apresentação
+!/docs/pitch/
+/docs/pitch/*
+!/docs/pitch/video-final/
+/docs/pitch/video-final/*
+!/docs/pitch/video-final/pitch.mp4
+
 # Dados locais de ensaio
 /dados/teste_atraso*/
